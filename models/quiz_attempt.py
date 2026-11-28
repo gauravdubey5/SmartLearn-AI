@@ -200,35 +200,92 @@ class QuizAttempt(db.Model):
     # ----------------------------------
 
     @property
-    def answered_questions(self):
+    def score(self):
 
-        return len(self.answers)
+        return round(self.obtained_marks or 0.0, 2)
 
     @property
-    def unanswered_questions(self):
+    def total_questions(self):
+
+        if not self.quiz:
+            return 0
+
+        return self.quiz.published_question_count
+
+    @property
+    def answered_questions(self):
+
+        return sum(
+            1
+            for answer in self.answers
+            if answer.answered
+        )
+
+    @property
+    def correct_answers(self):
+
+        return sum(
+            1
+            for answer in self.answers
+            if answer.is_correct
+        )
+
+    @property
+    def wrong_answers(self):
+
+        return sum(
+            1
+            for answer in self.answers
+            if answer.answered and not answer.is_correct
+        )
+
+    @property
+    def negative_marks(self):
+
+        return round(
+            sum(
+                (answer.negative_marks or 0.0)
+                for answer in self.answers
+            ),
+            2
+        )
+
+    @property
+    def skipped_questions(self):
 
         return max(
-            self.quiz.question_count
-            - self.answered_questions,
+            self.total_questions - self.answered_questions,
             0
         )
 
     @property
+    def unanswered_questions(self):
+
+        return self.skipped_questions
+
+    @property
+    def remaining_seconds(self):
+
+        if not self.quiz or not self.started_at:
+            return 0
+
+        total = (self.quiz.time_limit or 20) * 60
+
+        elapsed = int(
+            (datetime.utcnow() - self.started_at).total_seconds()
+        )
+
+        return max(total - elapsed, 0)
+
+    @property
     def completion_percentage(self):
 
-        if self.quiz.question_count == 0:
+        if self.total_questions == 0:
             return 0
 
         return round(
-
-            (
-                self.answered_questions
-                /
-                self.quiz.question_count
-            ) * 100,
-
+            (self.answered_questions / self.total_questions) * 100,
             2
-
         )
 
     @property

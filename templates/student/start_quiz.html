@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ quiz.title }} | Quiz Overview | SmartLearn AI
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="admin-container">
+
+        <div class="admin-page-header">
+
+            <div>
+
+                <span>
+                    {{ course.title }} • Chapter {{ chapter.position }}
+                </span>
+
+                <h1>
+                    {{ quiz.title }}
+                </h1>
+
+                <p>
+                    {{ quiz.description or "Test your understanding of this chapter." }}
+                </p>
+
+            </div>
+
+            <a
+                href="{{ url_for('courses.course_details', slug=course.slug) }}"
+                class="admin-secondary-button"
+            >
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Course
+            </a>
+
+        </div>
+
+
+        <div class="admin-stat-grid">
+
+            <article>
+                <i class="fa-solid fa-circle-question"></i>
+                <div>
+                    <span>Total Questions</span>
+                    <h2>{{ quiz.published_question_count }}</h2>
+                </div>
+            </article>
+
+            <article>
+                <i class="fa-solid fa-clock"></i>
+                <div>
+                    <span>Time Limit</span>
+                    <h2>{{ quiz.time_limit }} min</h2>
+                </div>
+            </article>
+
+            <article>
+                <i class="fa-solid fa-award"></i>
+                <div>
+                    <span>Passing Score</span>
+                    <h2>{{ quiz.passing_percentage }}%</h2>
+                </div>
+            </article>
+
+        </div>
+
+
+        <div class="admin-form-card" style="margin-bottom: 25px;">
+
+            <h2 style="margin-bottom: 14px;">Quiz Instructions</h2>
+
+            <p style="color: var(--muted); line-height: 1.8; margin-bottom: 18px;">
+                {{ quiz.instructions or "Read each question carefully. You can mark questions for review, jump between questions using the palette, and submit before the timer ends." }}
+            </p>
+
+            <div class="admin-course-meta" style="margin-bottom: 22px;">
+                <span>
+                    <i class="fa-solid fa-star"></i>
+                    Total Marks: {{ quiz.total_marks }}
+                </span>
+                <span>
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Attempts Used: {{ attempts_used }} / {{ quiz.max_attempts }}
+                </span>
+                <span>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Negative Marking:
+                    {% if quiz.negative_marking %}
+                        Yes (-{{ quiz.negative_marks }} per wrong answer)
+                    {% else %}
+                        None
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if quiz.published_question_count == 0 %}
+
+                <div class="alert alert-warning">
+                    This quiz does not have any published questions yet.
+                </div>
+
+            {% elif active_attempt %}
+
+                <a
+                    href="{{ url_for('tests.take_quiz', attempt_id=active_attempt.id) }}"
+                    class="admin-primary-button"
+                >
+                    <i class="fa-solid fa-play"></i>
+                    Resume Attempt #{{ active_attempt.attempt_number }}
+                </a>
+
+            {% elif attempts_used < quiz.max_attempts %}
+
+                <a
+                    href="{{ url_for('tests.start_quiz', quiz_id=quiz.id) }}"
+                    class="admin-primary-button"
+                >
+                    <i class="fa-solid fa-play"></i>
+                    Start Quiz
+                </a>
+
+            {% else %}
+
+                <div class="alert alert-danger">
+                    You have used all {{ quiz.max_attempts }} allowed attempts for this quiz.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if attempts %}
+
+        <div class="admin-dashboard-panel">
+
+            <div class="admin-panel-heading" style="margin-bottom: 18px;">
+                <div>
+                    <span>HISTORY</span>
+                    <h2>Your Attempts</h2>
+                </div>
+            </div>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Attempt</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in attempts %}
+                        <tr>
+                            <td>#{{ item.attempt_number }}</td>
+                            <td>{{ item.score }} / {{ item.total_marks }}</td>
+                            <td>{{ item.percentage }}%</td>
+                            <td>
+                                {% if not item.is_completed %}
+                                    <span class="badge bg-warning">In Progress</span>
+                                {% elif item.is_passed %}
+                                    <span class="badge bg-success">Passed</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.is_completed %}
+                                    <a
+                                        href="{{ url_for('tests.quiz_result', attempt_id=item.id) }}"
+                                        class="btn btn-primary btn-sm"
+                                    >
+                                        View Result
+                                    </a>
+                                {% else %}
+                                    <a
+                                        href="{{ url_for('tests.take_quiz', attempt_id=item.id) }}"
+                                        class="btn btn-info btn-sm"
+                                    >
+                                        Resume
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

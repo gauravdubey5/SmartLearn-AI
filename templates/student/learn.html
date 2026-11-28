@@ -723,6 +723,79 @@
 
             {% endif %}
 
+            <section class="ai-assistant-panel" id="lessonAiPanel" data-lesson-id="{{ lesson.id }}">
+                <div class="ai-assistant-header">
+                    <div>
+                        <span style="color: var(--secondary); font-size: 10px; font-weight: 800; letter-spacing: 1.2px;">
+                            SMARTLEARN AI STUDY ASSISTANT
+                        </span>
+                        <h3>
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            Summarize Notes &amp; Ask AI Tutor
+                        </h3>
+                    </div>
+                    <button
+                        type="button"
+                        id="summarizeLessonBtn"
+                        class="admin-primary-button"
+                    >
+                        <i class="fa-solid fa-sparkles"></i>
+                        Summarize This Lesson
+                    </button>
+                </div>
+
+                <div id="aiSummaryBox" class="ai-output-box" style="display:none;"></div>
+
+                <form id="lessonAiForm" class="ai-qa-form">
+                    <input
+                        type="text"
+                        id="lessonAiInput"
+                        placeholder="Ask a question about {{ lesson.title }}..."
+                        required
+                    >
+                    <button type="submit" class="admin-secondary-button">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Ask Tutor
+                    </button>
+                </form>
+
+                <div id="aiAnswerBox" class="ai-output-box" style="display:none;"></div>
+            </section>
+
+            {% if chapter_quizzes %}
+            <section class="ai-assistant-panel" style="border-color: rgba(32,214,181,0.28);">
+                <div class="ai-assistant-header">
+                    <div>
+                        <span style="color: var(--secondary); font-size: 10px; font-weight: 800; letter-spacing: 1.2px;">
+                            CHAPTER ASSESSMENT
+                        </span>
+                        <h3>
+                            <i class="fa-solid fa-file-circle-question"></i>
+                            Chapter {{ chapter.position }} Quizzes
+                        </h3>
+                    </div>
+                </div>
+                <div style="display: grid; gap: 12px;">
+                    {% for quiz in chapter_quizzes %}
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+                        <div>
+                            <strong>{{ quiz.title }}</strong>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                                {{ quiz.published_question_count }} questions • {{ quiz.time_limit }} min • Pass {{ quiz.passing_percentage }}%
+                            </div>
+                        </div>
+                        <a
+                            href="{{ url_for('tests.quiz_overview', quiz_id=quiz.id) }}"
+                            class="admin-primary-button"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            Take Quiz
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
 
             <section class="lesson-completion-card">
 

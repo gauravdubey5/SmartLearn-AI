@@ -258,6 +258,24 @@ class Quiz(db.Model):
 
         )
 
+    @property
+    def total_passed(self):
+
+        return sum(
+            1
+            for attempt in self.attempts
+            if attempt.is_completed and attempt.is_passed
+        )
+
+    @property
+    def total_failed(self):
+
+        return sum(
+            1
+            for attempt in self.attempts
+            if attempt.is_completed and not attempt.is_passed
+        )
+
     # -------------------------
     # Utility Methods
     # -------------------------
@@ -266,19 +284,27 @@ class Quiz(db.Model):
 
         self.total_marks = sum(
 
-            question.marks
+            (question.marks or 0)
 
             for question
 
             in self.questions
 
+            if question.is_published
+
         )
 
     def update_total_questions(self):
 
-        self.total_questions = len(
+        self.total_questions = sum(
 
-            self.questions
+            1
+
+            for question
+
+            in self.questions
+
+            if question.is_published
 
         )
 

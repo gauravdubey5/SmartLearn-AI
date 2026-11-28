@@ -37,16 +37,31 @@ Admin Dashboard | SmartLearn AI
             </div>
 
 
-            <a
-                href="{{ url_for('admin.add_course') }}"
-                class="admin-primary-button"
-            >
+            <div class="admin-header-actions">
 
-                <i class="fa-solid fa-plus"></i>
+                <a
+                    href="{{ url_for('admin.all_tests') }}"
+                    class="admin-secondary-button"
+                >
 
-                Create Course
+                    <i class="fa-solid fa-file-circle-question"></i>
 
-            </a>
+                    All Quizzes
+
+                </a>
+
+                <a
+                    href="{{ url_for('admin.add_course') }}"
+                    class="admin-primary-button"
+                >
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    Create Course
+
+                </a>
+
+            </div>
 
         </div>
 
@@ -104,6 +119,63 @@ Admin Dashboard | SmartLearn AI
 
                     <h2>
                         {{ total_chapters }}
+                    </h2>
+
+                </div>
+
+            </article>
+
+
+            <article>
+
+                <i class="fa-solid fa-book-open-reader"></i>
+
+                <div>
+
+                    <span>
+                        Total Lessons
+                    </span>
+
+                    <h2>
+                        {{ total_lessons }}
+                    </h2>
+
+                </div>
+
+            </article>
+
+
+            <article>
+
+                <i class="fa-solid fa-file-circle-question"></i>
+
+                <div>
+
+                    <span>
+                        Total Quizzes
+                    </span>
+
+                    <h2>
+                        {{ total_quizzes }}
+                    </h2>
+
+                </div>
+
+            </article>
+
+
+            <article>
+
+                <i class="fa-solid fa-users"></i>
+
+                <div>
+
+                    <span>
+                        Students &amp; Enrollments
+                    </span>
+
+                    <h2>
+                        {{ total_students }} / {{ total_enrollments }}
                     </h2>
 
                 </div>
