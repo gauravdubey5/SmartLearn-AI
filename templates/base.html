@@ -91,10 +91,26 @@
                         Admin
                     </a>
 
+                    <a href="{{ url_for('admin.courses') }}">
+                        Courses
+                    </a>
+
+                    <a href="{{ url_for('admin.all_tests') }}">
+                        Quizzes
+                    </a>
+
                 {% else %}
 
                     <a href="{{ url_for('student.dashboard') }}">
                         Dashboard
+                    </a>
+
+                    <a href="{{ url_for('courses.explore') }}">
+                        Explore
+                    </a>
+
+                    <a href="{{ url_for('tests.assessments') }}">
+                        Assessments
                     </a>
 
                 {% endif %}

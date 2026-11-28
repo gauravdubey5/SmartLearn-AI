@@ -16,32 +16,24 @@ from models import db
 from models.user import User
 
 from routes.auth import auth_bp
-
 from routes.student import student_bp
-
 from routes.admin import admin_bp
-
-from models.user import User
+from routes.courses import courses_bp
+from routes.tests import tests_bp
 
 from models.course import (
     Course,
     Enrollment
 )
-
 from models.chapter import Chapter
-
-from routes.courses import courses_bp
 from models.lesson import (
     Lesson,
     LessonProgress
 )
 from models.quiz import Quiz
 from models.question import Question
-
 from models.option import Option
-
 from models.quiz_attempt import QuizAttempt
-
 from models.student_answer import StudentAnswer
 
 login_manager = LoginManager()
@@ -59,7 +51,7 @@ login_manager.login_message_category = (
 )
 
 
-def create_app():
+def create_app(test_config=None):
 
     app = Flask(
         __name__
@@ -68,6 +60,9 @@ def create_app():
     app.config.from_object(
         Config
     )
+
+    if test_config:
+        app.config.update(test_config)
 
     db.init_app(
         app
@@ -91,6 +86,10 @@ def create_app():
 
     app.register_blueprint(
         courses_bp
+    )
+
+    app.register_blueprint(
+        tests_bp
     )
 
     os.makedirs(

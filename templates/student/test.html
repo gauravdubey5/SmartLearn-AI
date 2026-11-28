@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}
+Assessments & Quizzes | SmartLearn AI
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="admin-container">
+
+        <div class="admin-page-header">
+
+            <div>
+                <span>ASSESSMENTS</span>
+                <h1>Quizzes &amp; Tests</h1>
+                <p>
+                    Test your knowledge across your enrolled courses and review past results.
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('student.dashboard') }}"
+                class="admin-secondary-button"
+            >
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+
+        </div>
+
+
+        {% if available_quizzes %}
+
+        <div class="admin-course-grid" style="margin-bottom: 40px;">
+
+            {% for item in available_quizzes %}
+
+            <article class="admin-course-card">
+
+                <div class="admin-course-cover">
+                    <i class="fa-solid fa-file-circle-question"></i>
+                    <span class="course-status published">
+                        {{ item.quiz.published_question_count }} Questions
+                    </span>
+                </div>
+
+                <div class="admin-course-content">
+
+                    <span class="course-category">
+                        {{ item.course.title }} • Chapter {{ item.chapter.position }}
+                    </span>
+
+                    <h2>{{ item.quiz.title }}</h2>
+
+                    <p>
+                        {{ item.quiz.description or "Chapter assessment covering key concepts and problem solving." }}
+                    </p>
+
+                    <div class="admin-course-meta">
+                        <span>
+                            <i class="fa-regular fa-clock"></i>
+                            {{ item.quiz.time_limit }} Min
+                        </span>
+                        <span>
+                            <i class="fa-solid fa-award"></i>
+                            Pass: {{ item.quiz.passing_percentage }}%
+                        </span>
+                        <span>
+                            <i class="fa-solid fa-rotate-right"></i>
+                            {{ item.attempts_used }}/{{ item.quiz.max_attempts }} Attempts
+                        </span>
+                    </div>
+
+                    {% if item.best_score is not none %}
+                    <p style="min-height: auto; margin-bottom: 14px; color: var(--secondary); font-weight: 600;">
+                        Best Score: {{ item.best_score }}%
+                    </p>
+                    {% endif %}
+
+                    <div class="admin-course-actions">
+                        <a
+                            href="{{ url_for('tests.quiz_overview', quiz_id=item.quiz.id) }}"
+                        >
+                            <i class="fa-solid fa-circle-info"></i>
+                            Instructions
+                        </a>
+
+                        {% if item.active_attempt %}
+                        <a
+                            href="{{ url_for('tests.take_quiz', attempt_id=item.active_attempt.id) }}"
+                            style="color: var(--secondary);"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            Resume Quiz
+                        </a>
+                        {% elif item.attempts_used < item.quiz.max_attempts %}
+                        <a
+                            href="{{ url_for('tests.start_quiz', quiz_id=item.quiz.id) }}"
+                            style="color: var(--primary-light);"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            Start Quiz
+                        </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="admin-dashboard-panel admin-empty-state" style="margin-bottom: 40px;">
+            <i class="fa-solid fa-file-circle-question"></i>
+            <h2>No Assessments Available Yet</h2>
+            <p>
+                Enroll in a published course with chapter quizzes to start testing your knowledge.
+            </p>
+            <a
+                href="{{ url_for('courses.explore') }}"
+                class="admin-primary-button"
+            >
+                Explore Courses
+            </a>
+        </div>
+
+        {% endif %}
+
+
+        {% if recent_attempts %}
+
+        <div class="admin-dashboard-panel">
+
+            <div class="admin-panel-heading" style="margin-bottom: 20px;">
+                <div>
+                    <span>RECENT RESULTS</span>
+                    <h2>Completed Quiz Attempts</h2>
+                </div>
+            </div>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Quiz</th>
+                            <th>Attempt</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in recent_attempts %}
+                        <tr>
+                            <td>
+                                <strong>{{ attempt.quiz.title }}</strong>
+                            </td>
+                            <td>#{{ attempt.attempt_number }}</td>
+                            <td>{{ attempt.score }} / {{ attempt.total_marks }}</td>
+                            <td>{{ attempt.percentage }}%</td>
+                            <td>
+                                {% if attempt.is_passed %}
+                                    <span class="badge bg-success">PASS</span>
+                                {% else %}
+                                    <span class="badge bg-danger">FAIL</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a
+                                    href="{{ url_for('tests.quiz_result', attempt_id=attempt.id) }}"
+                                    class="btn btn-primary btn-sm"
+                                >
+                                    Review
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

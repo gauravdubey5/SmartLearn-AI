@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Profile | SmartLearn AI
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="admin-container">
+
+        <div class="admin-page-header">
+
+            <div>
+                <span>ACCOUNT &amp; SETTINGS</span>
+                <h1>{{ current_user.name }}</h1>
+                <p>{{ current_user.email }} • {{ current_user.role|title }} Account</p>
+            </div>
+
+            <a
+                href="{{ url_for('student.dashboard') }}"
+                class="admin-secondary-button"
+            >
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <div class="admin-stat-grid">
+
+            <article>
+                <i class="fa-solid fa-book-open"></i>
+                <div>
+                    <span>Enrolled Courses</span>
+                    <h2>{{ analytics.enrolled_courses }}</h2>
+                </div>
+            </article>
+
+            <article>
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                    <span>Lessons Completed</span>
+                    <h2>{{ analytics.completed_lessons_count }}</h2>
+                </div>
+            </article>
+
+            <article>
+                <i class="fa-solid fa-chart-simple"></i>
+                <div>
+                    <span>Average Quiz Score</span>
+                    <h2>{{ analytics.average_score }}%</h2>
+                </div>
+            </article>
+
+        </div>
+
+        <div class="chapter-management-grid">
+
+            <form method="POST" class="admin-form-card">
+                <input type="hidden" name="action" value="update_profile">
+
+                <h2 style="margin-bottom: 18px;">Profile Information</h2>
+
+                <div class="admin-form-group">
+                    <label>Full Name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ current_user.name }}"
+                        required
+                    >
+                </div>
+
+                <div class="admin-form-group">
+                    <label>Email Address</label>
+                    <input
+                        type="email"
+                        value="{{ current_user.email }}"
+                        disabled
+                    >
+                </div>
+
+                <button type="submit" class="admin-primary-button">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Profile
+                </button>
+            </form>
+
+
+            <form method="POST" class="admin-form-card">
+                <input type="hidden" name="action" value="change_password">
+
+                <h2 style="margin-bottom: 18px;">Change Password</h2>
+
+                <div class="admin-form-group">
+                    <label>Current Password</label>
+                    <input
+                        type="password"
+                        name="current_password"
+                        required
+                    >
+                </div>
+
+                <div class="admin-form-group">
+                    <label>New Password (min 8 characters)</label>
+                    <input
+                        type="password"
+                        name="new_password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <div class="admin-form-group">
+                    <label>Confirm New Password</label>
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="admin-primary-button">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Update Password
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

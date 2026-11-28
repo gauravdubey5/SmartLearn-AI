@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}
+All Quizzes &amp; Assessments | SmartLearn AI
+{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="admin-container">
+
+        <div class="admin-page-header">
+
+            <div>
+                <span>ASSESSMENT OVERVIEW</span>
+                <h1>All Quizzes &amp; Tests</h1>
+                <p>
+                    Review and manage all chapter quizzes across every course.
+                </p>
+            </div>
+
+            <div class="admin-header-actions">
+                <a
+                    href="{{ url_for('admin.dashboard') }}"
+                    class="admin-secondary-button"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Dashboard
+                </a>
+                <a
+                    href="{{ url_for('admin.courses') }}"
+                    class="admin-primary-button"
+                >
+                    <i class="fa-solid fa-book-open"></i>
+                    Manage Courses
+                </a>
+            </div>
+
+        </div>
+
+        {% if quizzes %}
+
+        <div class="admin-table-wrapper">
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Quiz</th>
+                        <th>Course / Chapter</th>
+                        <th>Questions</th>
+                        <th>Attempts</th>
+                        <th>Pass Rate</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in quizzes %}
+                    <tr>
+                        <td>
+                            <strong>{{ quiz.title }}</strong>
+                            <br>
+                            <small style="color: var(--muted);">
+                                {{ quiz.time_limit }} min • Pass {{ quiz.passing_percentage }}%
+                            </small>
+                        </td>
+                        <td>
+                            {{ quiz.chapter.course.title if quiz.chapter and quiz.chapter.course else "—" }}
+                            <br>
+                            <small style="color: var(--muted);">
+                                {{ quiz.chapter.title if quiz.chapter else "—" }}
+                            </small>
+                        </td>
+                        <td>{{ quiz.published_question_count }}</td>
+                        <td>{{ quiz.attempts|length }}</td>
+                        <td>{{ quiz.pass_rate }}%</td>
+                        <td>
+                            {% if quiz.is_published %}
+                                <span class="badge bg-success">Published</span>
+                            {% else %}
+                                <span class="badge bg-warning">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="{{ url_for('admin.manage_questions', quiz_id=quiz.id) }}"
+                                    class="btn btn-info btn-sm"
+                                >
+                                    Questions
+                                </a>
+                                <a
+                                    href="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}"
+                                    class="btn btn-primary btn-sm"
+                                >
+                                    Edit
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <i class="fa-solid fa-file-circle-question"></i>
+            <h2>No Quizzes Created Yet</h2>
+            <p>
+                Open any course chapter to create and publish your first quiz.
+            </p>
+            <a
+                href="{{ url_for('admin.courses') }}"
+                class="admin-primary-button"
+            >
+                Go to Courses
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

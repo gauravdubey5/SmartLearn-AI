@@ -256,19 +256,21 @@
 
                     {% if enrollment %}
 
+                    {% set first_lesson = chapter_first_lesson.get(chapter.id) %}
 
-                    {% if chapter.lessons %}
+                    {% if first_lesson %}
 
                         <a
 
                             href="{{
                                 url_for(
                                     'student.learn_lesson',
-                                    lesson_id=chapter.lessons[0].id
+                                    lesson_id=first_lesson.id
                                 )
                             }}"
 
                             class="chapter-start-button"
+                            title="Start Chapter Lessons"
 
                         >
 
@@ -285,6 +287,19 @@
                         </span>
 
                         {% endif %}
+
+                        {% for quiz in chapter.quizzes %}
+                        {% if quiz.is_published and quiz.published_question_count > 0 %}
+                        <a
+                            href="{{ url_for('tests.quiz_overview', quiz_id=quiz.id) }}"
+                            class="chapter-start-button"
+                            title="Take Quiz: {{ quiz.title }}"
+                            style="background: rgba(32,214,181,.15); color: #20d6b5;"
+                        >
+                            <i class="fa-solid fa-file-circle-question"></i>
+                        </a>
+                        {% endif %}
+                        {% endfor %}
 
 
                     {% else %}

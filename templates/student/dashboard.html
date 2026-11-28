@@ -26,15 +26,8 @@ Student Dashboard | SmartLearn AI
             </div>
 
             <div class="student-info">
-
-                <h3>
-                    {{ current_user.name }}
-                </h3>
-
-                <p>
-                    Student Account
-                </p>
-
+                <h3>{{ current_user.name }}</h3>
+                <p>{{ current_user.role|title }} Account</p>
             </div>
 
         </div>
@@ -46,93 +39,45 @@ Student Dashboard | SmartLearn AI
                 href="{{ url_for('student.dashboard') }}"
                 class="sidebar-link active"
             >
-
                 <i class="fa-solid fa-table-columns"></i>
-
-                <span>
-                    Dashboard
-                </span>
-
+                <span>Dashboard</span>
             </a>
-
 
             <a href="{{ url_for('courses.my_courses') }}">
-
                 <i class="fa-solid fa-book-open"></i>
-
-                <span>
-                    My Courses
-                </span>
-
+                <span>My Courses</span>
             </a>
-
 
             <a href="{{ url_for('courses.explore') }}">
-
                 <i class="fa-solid fa-layer-group"></i>
-
-                <span>
-                    Explore Courses
-                </span>
-
+                <span>Explore Courses</span>
             </a>
 
-
-            <a href="#">
-
+            <a href="{{ url_for('tests.assessments') }}">
                 <i class="fa-solid fa-file-circle-question"></i>
-
-                <span>
-                    Assessments
-                </span>
-
+                <span>Assessments</span>
             </a>
 
-
-            <a href="#">
-
+            <a href="#learningAnalytics">
                 <i class="fa-solid fa-chart-line"></i>
-
-                <span>
-                    My Progress
-                </span>
-
+                <span>My Progress</span>
             </a>
 
-
-            <a href="#">
-
+            <a href="#achievementsSection">
                 <i class="fa-solid fa-trophy"></i>
-
-                <span>
-                    Achievements
-                </span>
-
+                <span>Achievements</span>
             </a>
-
 
             <div class="sidebar-divider"></div>
 
-
-            <a href="#">
-
+            <a href="{{ url_for('student.profile') }}">
                 <i class="fa-solid fa-user"></i>
-
-                <span>
-                    My Profile
-                </span>
-
+                <span>My Profile</span>
             </a>
 
-
-            <a href="#">
-
+            <a href="{{ url_for('student.profile') }}">
                 <i class="fa-solid fa-gear"></i>
-
-                <span>
-                    Settings
-                </span>
-
+                <span>Settings</span>
             </a>
 
         </nav>
@@ -141,23 +86,20 @@ Student Dashboard | SmartLearn AI
         <div class="sidebar-upgrade">
 
             <div class="upgrade-icon">
-
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
-
             </div>
 
-            <h4>
-                AI Study Assistant
-            </h4>
+            <h4>AI Study Assistant</h4>
 
             <p>
-                Personalised learning support
-                is coming soon.
+                Ask study questions or get instant topic explanations anytime.
             </p>
 
-            <button>
-                Coming Soon
-            </button>
+            <a href="#aiAssistantPanel" style="display:block;text-align:center;">
+                <button type="button" id="openAiAssistantBtn">
+                    Ask AI Tutor
+                </button>
+            </a>
 
         </div>
 
@@ -166,91 +108,65 @@ Student Dashboard | SmartLearn AI
             href="{{ url_for('auth.logout') }}"
             class="sidebar-logout"
         >
-
             <i class="fa-solid fa-right-from-bracket"></i>
-
-            <span>
-                Logout
-            </span>
-
+            <span>Logout</span>
         </a>
 
     </aside>
 
 
     <!-- MOBILE OVERLAY -->
-
-    <div
-        class="sidebar-overlay"
-        id="sidebarOverlay"
-    ></div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 
     <!-- MAIN DASHBOARD -->
-
     <section class="dashboard-main">
 
-
         <!-- TOP BAR -->
-
         <div class="dashboard-topbar">
 
             <button
                 class="mobile-sidebar-button"
                 id="mobileSidebarButton"
             >
-
                 <i class="fa-solid fa-bars"></i>
-
             </button>
 
-
-            <div class="dashboard-search">
-
+            <form
+                method="GET"
+                action="{{ url_for('courses.explore') }}"
+                class="dashboard-search"
+            >
                 <i class="fa-solid fa-magnifying-glass"></i>
-
                 <input
                     type="search"
-                    placeholder="Search courses, lessons and tests..."
+                    name="q"
+                    placeholder="Search courses, topics and lessons..."
                 >
-
-            </div>
-
+            </form>
 
             <div class="topbar-actions">
 
-
-                <button class="notification-button">
-
+                <a
+                    href="{{ url_for('tests.assessments') }}"
+                    class="notification-button"
+                    title="View Assessments"
+                >
                     <i class="fa-regular fa-bell"></i>
-
+                    {% if analytics.available_quizzes %}
                     <span></span>
+                    {% endif %}
+                </a>
 
-                </button>
-
-
-                <div class="topbar-profile">
-
+                <a href="{{ url_for('student.profile') }}" class="topbar-profile">
                     <div class="small-avatar">
-
                         {{ current_user.name[0] | upper }}
-
                     </div>
-
                     <div>
-
-                        <strong>
-                            {{ current_user.name }}
-                        </strong>
-
-                        <small>
-                            Student
-                        </small>
-
+                        <strong>{{ current_user.name }}</strong>
+                        <small>{{ current_user.role|title }}</small>
                     </div>
-
-                </div>
-
+                </a>
 
             </div>
 
@@ -259,993 +175,501 @@ Student Dashboard | SmartLearn AI
 
         <div class="dashboard-content">
 
-
             <!-- WELCOME -->
-
             <section class="dashboard-welcome">
 
-
                 <div>
-
-
-                    <span class="dashboard-label">
-
-                        STUDENT DASHBOARD
-
-                    </span>
-
-
+                    <span class="dashboard-label">STUDENT DASHBOARD</span>
                     <h1>
-
-                        Welcome back,
-                        {{ current_user.name.split()[0] }} 👋
-
+                        Welcome back, {{ current_user.name.split()[0] }} 👋
                     </h1>
-
-
                     <p>
-
-                        Continue your learning journey,
-                        complete today's lessons
+                        Continue your learning journey, complete today's lessons,
                         and keep your study streak active.
-
                     </p>
-
-
                 </div>
-
 
                 <div class="welcome-date">
-
                     <i class="fa-regular fa-calendar"></i>
-
                     <div>
-
-                        <small>
-                            TODAY
-                        </small>
-
-                        <strong id="dashboardDate">
-
-                            Loading...
-
-                        </strong>
-
+                        <small>TODAY</small>
+                        <strong id="dashboardDate">Today</strong>
                     </div>
-
                 </div>
-
 
             </section>
 
 
             <!-- STATS -->
-
-
             <section class="dashboard-stats">
 
-
                 <article class="dashboard-stat-card">
-
-
                     <div class="stat-icon purple">
-
                         <i class="fa-solid fa-book-open"></i>
-
                     </div>
-
-
                     <div>
-
-                        <span>
-                            Enrolled Courses
-                        </span>
-
-                        <h2>
-
-                            {{ "%02d" | format(enrolled_courses) }}
-
-                        </h2>
-
+                        <span>Enrolled Courses</span>
+                        <h2>{{ "%02d" | format(enrolled_courses) }}</h2>
                         <small class="positive">
-
                             <i class="fa-solid fa-arrow-trend-up"></i>
-
-                            2 active this week
-
+                            <a href="{{ url_for('courses.my_courses') }}">View enrolled</a>
                         </small>
-
                     </div>
-
-
                 </article>
 
-
                 <article class="dashboard-stat-card">
-
-
                     <div class="stat-icon green">
-
                         <i class="fa-solid fa-circle-check"></i>
-
                     </div>
-
-
                     <div>
-
-                        <span>
-                            Lessons Completed
-                        </span>
-
-                        <h2>
-                            24
-                        </h2>
-
+                        <span>Lessons Completed</span>
+                        <h2>{{ "%02d" | format(analytics.completed_lessons_count) }}</h2>
                         <small class="positive">
-
-                            +4 this week
-
+                            +{{ analytics.completed_this_week }} this week
                         </small>
-
                     </div>
-
-
                 </article>
 
-
                 <article class="dashboard-stat-card">
-
-
                     <div class="stat-icon blue">
-
                         <i class="fa-solid fa-chart-simple"></i>
-
                     </div>
-
-
                     <div>
-
-                        <span>
-                            Average Score
-                        </span>
-
-                        <h2>
-                            86%
-                        </h2>
-
+                        <span>Average Quiz Score</span>
+                        <h2>{{ analytics.average_score|round|int }}%</h2>
                         <small class="positive">
-
-                            <i class="fa-solid fa-arrow-up"></i>
-
-                            8% improvement
-
+                            {{ analytics.quiz_attempts_count }} completed quizzes
                         </small>
-
                     </div>
-
-
                 </article>
-
 
                 <article class="dashboard-stat-card">
-
-
                     <div class="stat-icon orange">
-
                         <i class="fa-solid fa-fire"></i>
-
                     </div>
-
-
                     <div>
-
-                        <span>
-                            Study Streak
-                        </span>
-
-                        <h2>
-                            07
-                        </h2>
-
+                        <span>Study Streak</span>
+                        <h2>{{ "%02d" | format(analytics.streak_days) }}</h2>
                         <small>
-
-                            Keep learning today
-
+                            {% if analytics.streak_days > 0 %}
+                                Keep it going today!
+                            {% else %}
+                                Complete a lesson today
+                            {% endif %}
                         </small>
-
                     </div>
-
-
                 </article>
-
 
             </section>
 
 
             <!-- MAIN GRID -->
-
-
             <section class="dashboard-grid">
 
-
                 <!-- LEFT -->
-
-
                 <div class="dashboard-left-column">
 
-
                     <!-- CONTINUE LEARNING -->
-
-
                     <article class="dashboard-panel">
 
-
                         <div class="panel-heading">
-
-
                             <div>
-
-                                <span>
-                                    CONTINUE LEARNING
-                                </span>
-
-                                <h3>
-                                    Pick up where you left off
-                                </h3>
-
+                                <span>CONTINUE LEARNING</span>
+                                <h3>Pick up where you left off</h3>
                             </div>
 
-
-                            <a href="#">
-
+                            <a href="{{ url_for('courses.my_courses') }}">
                                 View all
-
                                 <i class="fa-solid fa-arrow-right"></i>
-
                             </a>
-
-
                         </div>
 
+                        {% if active_enrollment %}
+                        {% set active_course = active_enrollment.course %}
+                        {% set meta = analytics.active_course_meta %}
 
                         <div class="continue-course">
 
-
                             <div class="course-thumbnail">
-
-
                                 <div class="course-thumbnail-icon">
-
-                                    <i class="fa-solid fa-cloud"></i>
-
+                                    <i class="fa-solid fa-graduation-cap"></i>
                                 </div>
-
-
-                                <span>
-
-                                    CLOUD COMPUTING
-
-                                </span>
-
-
+                                <span>{{ active_course.category | upper }}</span>
                             </div>
-
 
                             <div class="course-information">
 
-
                                 <div class="course-category">
-
                                     <i class="fa-solid fa-layer-group"></i>
-
-                                    Cloud Fundamentals
-
+                                    {{ active_course.level }} • {{ active_course.duration }}
                                 </div>
 
-
-                                <h3>
-
-                                    Microsoft Azure Fundamentals
-
-                                </h3>
-
+                                <h3>{{ active_course.title }}</h3>
 
                                 <p>
-
-                                    Chapter 4:
-                                    Azure Virtual Networks
-                                    and Subnets
-
+                                    {% if meta and meta.next_lesson %}
+                                        Next Lesson: {{ meta.next_lesson.title }}
+                                    {% else %}
+                                        {{ active_course.description[:120] }}
+                                    {% endif %}
                                 </p>
 
-
                                 <div class="course-progress-info">
-
-
-                                    <span>
-
-                                        Course Progress
-
-                                    </span>
-
-
-                                    <strong>
-
-                                        72%
-
-                                    </strong>
-
-
+                                    <span>Course Progress</span>
+                                    <strong>{{ active_enrollment.progress|round|int }}%</strong>
                                 </div>
-
 
                                 <div class="course-progress-bar">
-
-                                    <div style="width:72%"></div>
-
+                                    <div style="width: {{ active_enrollment.progress }}%"></div>
                                 </div>
-
 
                                 <div class="course-meta">
-
-
                                     <span>
-
-                                        <i class="fa-regular fa-clock"></i>
-
-                                        18 min remaining
-
+                                        <i class="fa-solid fa-layer-group"></i>
+                                        {{ active_course.total_chapters }} chapters
                                     </span>
-
-
                                     <span>
-
                                         <i class="fa-solid fa-circle-check"></i>
-
-                                        12 of 17 lessons
-
+                                        {% if meta %}
+                                            {{ meta.completed_lessons }} of {{ meta.total_lessons }} lessons
+                                        {% else %}
+                                            0 lessons
+                                        {% endif %}
                                     </span>
-
-
                                 </div>
 
-
-                                <button class="continue-button">
-
+                                {% if meta and meta.next_lesson %}
+                                <a
+                                    href="{{ url_for('student.learn_lesson', lesson_id=meta.next_lesson.id) }}"
+                                    class="continue-button"
+                                    style="display:inline-flex;align-items:center;gap:8px;"
+                                >
                                     Continue Learning
-
                                     <i class="fa-solid fa-play"></i>
-
-                                </button>
-
+                                </a>
+                                {% else %}
+                                <a
+                                    href="{{ url_for('courses.course_details', slug=active_course.slug) }}"
+                                    class="continue-button"
+                                    style="display:inline-flex;align-items:center;gap:8px;"
+                                >
+                                    Open Course
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                                {% endif %}
 
                             </div>
 
-
                         </div>
 
+                        {% else %}
+
+                        <div class="admin-empty-state" style="padding: 36px 20px;">
+                            <p style="margin-bottom: 18px;">
+                                You haven't enrolled in any courses yet. Start exploring our library!
+                            </p>
+                            <a
+                                href="{{ url_for('courses.explore') }}"
+                                class="continue-button"
+                                style="display:inline-flex;align-items:center;gap:8px;"
+                            >
+                                Explore Courses
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        {% endif %}
 
                     </article>
 
 
-                    <!-- PROGRESS -->
-
-
-                    <article class="dashboard-panel">
-
+                    <!-- LEARNING ANALYTICS -->
+                    <article class="dashboard-panel" id="learningAnalytics">
 
                         <div class="panel-heading">
-
-
                             <div>
-
-                                <span>
-                                    LEARNING ANALYTICS
-                                </span>
-
-                                <h3>
-                                    Weekly Study Activity
-                                </h3>
-
+                                <span>LEARNING ANALYTICS</span>
+                                <h3>Weekly Study Activity</h3>
                             </div>
-
-
-                            <select>
-
-                                <option>
-                                    This Week
-                                </option>
-
-                                <option>
-                                    Last Week
-                                </option>
-
-                            </select>
-
-
                         </div>
-
 
                         <div class="study-chart">
 
-
                             <div class="chart-y-axis">
-
-                                <span>4h</span>
-
-                                <span>3h</span>
-
-                                <span>2h</span>
-
-                                <span>1h</span>
-
-                                <span>0h</span>
-
+                                <span>High</span>
+                                <span>Med</span>
+                                <span>Low</span>
+                                <span>0m</span>
                             </div>
-
 
                             <div class="chart-bars">
-
-
+                                {% for bar in analytics.chart_bars %}
                                 <div class="chart-column">
-
                                     <div
-                                        class="chart-bar"
-                                        style="height:45%"
+                                        class="chart-bar {% if bar.active %}active{% endif %}"
+                                        style="height: {{ bar.height }}%"
+                                        title="{{ bar.day }}: {{ bar.minutes }} min"
                                     ></div>
-
-                                    <span>Mon</span>
-
+                                    <span>{{ bar.day }}</span>
                                 </div>
-
-
-                                <div class="chart-column">
-
-                                    <div
-                                        class="chart-bar"
-                                        style="height:65%"
-                                    ></div>
-
-                                    <span>Tue</span>
-
-                                </div>
-
-
-                                <div class="chart-column">
-
-                                    <div
-                                        class="chart-bar"
-                                        style="height:38%"
-                                    ></div>
-
-                                    <span>Wed</span>
-
-                                </div>
-
-
-                                <div class="chart-column">
-
-                                    <div
-                                        class="chart-bar"
-                                        style="height:82%"
-                                    ></div>
-
-                                    <span>Thu</span>
-
-                                </div>
-
-
-                                <div class="chart-column">
-
-                                    <div
-                                        class="chart-bar active"
-                                        style="height:94%"
-                                    ></div>
-
-                                    <span>Fri</span>
-
-                                </div>
-
-
-                                <div class="chart-column">
-
-                                    <div
-                                        class="chart-bar"
-                                        style="height:57%"
-                                    ></div>
-
-                                    <span>Sat</span>
-
-                                </div>
-
-
-                                <div class="chart-column">
-
-                                    <div
-                                        class="chart-bar"
-                                        style="height:70%"
-                                    ></div>
-
-                                    <span>Sun</span>
-
-                                </div>
-
-
+                                {% endfor %}
                             </div>
 
-
                         </div>
-
 
                         <div class="study-summary">
-
-
                             <div>
-
-                                <span>
-                                    Total Study Time
-                                </span>
-
-                                <strong>
-                                    14h 35m
-                                </strong>
-
+                                <span>Weekly Study Time</span>
+                                <strong>{{ analytics.total_study_time }}</strong>
                             </div>
-
-
                             <div>
-
-                                <span>
-                                    Daily Average
-                                </span>
-
-                                <strong>
-                                    2h 05m
-                                </strong>
-
+                                <span>Daily Average</span>
+                                <strong>{{ analytics.daily_average_time }}</strong>
                             </div>
-
-
                             <div>
-
-                                <span>
-                                    Most Active
-                                </span>
-
-                                <strong>
-                                    Friday
-                                </strong>
-
+                                <span>Most Active</span>
+                                <strong>{{ analytics.most_active_day }}</strong>
                             </div>
-
-
                         </div>
-
 
                     </article>
 
+
+                    <!-- AI STUDY ASSISTANT -->
+                    <article class="dashboard-panel" id="aiAssistantPanel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span>SMARTLEARN AI TUTOR</span>
+                                <h3>AI Study Assistant</h3>
+                            </div>
+                        </div>
+
+                        <p style="color: var(--muted); font-size: 13px; line-height: 1.6;">
+                            Ask any concept question or pick up a study tip for your current courses.
+                        </p>
+
+                        <form id="dashboardAiForm" class="ai-qa-form">
+                            <input
+                                type="text"
+                                id="dashboardAiQuestion"
+                                placeholder="e.g., How do I prepare for a chapter quiz or explain cloud subnets?"
+                                required
+                            >
+                            <button type="submit" class="continue-button">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                Ask AI
+                            </button>
+                        </form>
+
+                        <div id="dashboardAiAnswer" class="ai-output-box" style="display:none;"></div>
+
+                    </article>
+
+
+                    <!-- RECOMMENDED COURSES -->
+                    {% if analytics.recommended_courses %}
+                    <article class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span>RECOMMENDED FOR YOU</span>
+                                <h3>Suggested Courses</h3>
+                            </div>
+                            <a href="{{ url_for('courses.explore') }}">
+                                Browse All
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="assessment-list">
+                            {% for course in analytics.recommended_courses %}
+                            <div class="assessment-item">
+                                <div class="assessment-date">
+                                    <strong>{{ course.total_chapters }}</strong>
+                                    <span>CH</span>
+                                </div>
+                                <div>
+                                    <h4>{{ course.title }}</h4>
+                                    <p>
+                                        {{ course.category }} • {{ course.level }} • {{ course.duration }}
+                                    </p>
+                                </div>
+                                <a href="{{ url_for('courses.course_details', slug=course.slug) }}">
+                                    <button type="button" title="View Course">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    </article>
+                    {% endif %}
 
                 </div>
 
 
                 <!-- RIGHT -->
-
-
                 <aside class="dashboard-right-column">
 
-
                     <!-- STREAK -->
-
-
                     <article class="dashboard-panel streak-panel">
 
-
                         <div class="streak-heading">
-
-
                             <div class="streak-fire">
-
                                 <i class="fa-solid fa-fire"></i>
-
                             </div>
-
-
                             <div>
-
-                                <span>
-                                    CURRENT STREAK
-                                </span>
-
+                                <span>CURRENT STREAK</span>
                                 <h3>
-
-                                    7 Days Strong! 🔥
-
+                                    {{ analytics.streak_days }} Day{% if analytics.streak_days != 1 %}s{% endif %} Strong! 🔥
                                 </h3>
-
                             </div>
-
-
                         </div>
-
 
                         <p>
-
-                            Complete one lesson today
-                            to continue your learning streak.
-
+                            Complete a lesson or quiz today to maintain your learning streak.
                         </p>
 
-
                         <div class="streak-days">
-
-
-                            <div class="completed">
-
-                                <span>M</span>
-
-                                <i class="fa-solid fa-check"></i>
-
+                            {% for day in analytics.week_days_status %}
+                            <div class="{% if day.completed %}completed{% elif day.is_today %}today{% endif %}">
+                                <span>{{ day.label }}</span>
+                                {% if day.completed %}
+                                    <i class="fa-solid fa-check"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle"></i>
+                                {% endif %}
                             </div>
-
-
-                            <div class="completed">
-
-                                <span>T</span>
-
-                                <i class="fa-solid fa-check"></i>
-
-                            </div>
-
-
-                            <div class="completed">
-
-                                <span>W</span>
-
-                                <i class="fa-solid fa-check"></i>
-
-                            </div>
-
-
-                            <div class="completed">
-
-                                <span>T</span>
-
-                                <i class="fa-solid fa-check"></i>
-
-                            </div>
-
-
-                            <div class="today">
-
-                                <span>F</span>
-
-                                <i class="fa-solid fa-circle"></i>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>S</span>
-
-                                <i class="fa-solid fa-circle"></i>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>S</span>
-
-                                <i class="fa-solid fa-circle"></i>
-
-                            </div>
-
-
+                            {% endfor %}
                         </div>
-
 
                     </article>
 
 
-                    <!-- UPCOMING TEST -->
-
-
+                    <!-- AVAILABLE ASSESSMENTS -->
                     <article class="dashboard-panel">
 
-
                         <div class="panel-heading">
-
-
                             <div>
-
-                                <span>
-                                    UPCOMING
-                                </span>
-
-                                <h3>
-                                    Assessments
-                                </h3>
-
+                                <span>QUIZZES</span>
+                                <h3>Available Assessments</h3>
                             </div>
-
-
-                            <a href="#">
+                            <a href="{{ url_for('tests.assessments') }}">
                                 View all
                             </a>
-
-
                         </div>
 
-
+                        {% if analytics.available_quizzes %}
                         <div class="assessment-list">
-
-
+                            {% for quiz in analytics.available_quizzes %}
                             <div class="assessment-item">
-
-
                                 <div class="assessment-date">
-
-                                    <strong>12</strong>
-
-                                    <span>JUL</span>
-
+                                    <strong>{{ quiz.published_question_count }}</strong>
+                                    <span>QS</span>
                                 </div>
-
-
                                 <div>
-
-
-                                    <h4>
-
-                                        Azure Fundamentals Quiz
-
-                                    </h4>
-
-
+                                    <h4>{{ quiz.title }}</h4>
                                     <p>
-
                                         <i class="fa-regular fa-clock"></i>
-
-                                        30 minutes
-
+                                        {{ quiz.time_limit }} minutes
                                         <span>•</span>
-
-                                        25 questions
-
+                                        Pass {{ quiz.passing_percentage }}%
                                     </p>
-
-
                                 </div>
-
-
-                                <button>
-
-                                    <i class="fa-solid fa-chevron-right"></i>
-
-                                </button>
-
-
+                                <a href="{{ url_for('tests.quiz_overview', quiz_id=quiz.id) }}">
+                                    <button type="button" title="Open Quiz">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </a>
                             </div>
-
-
-                            <div class="assessment-item">
-
-
-                                <div class="assessment-date green-date">
-
-                                    <strong>15</strong>
-
-                                    <span>JUL</span>
-
-                                </div>
-
-
-                                <div>
-
-
-                                    <h4>
-
-                                        Linux Essentials Test
-
-                                    </h4>
-
-
-                                    <p>
-
-                                        <i class="fa-regular fa-clock"></i>
-
-                                        20 minutes
-
-                                        <span>•</span>
-
-                                        20 questions
-
-                                    </p>
-
-
-                                </div>
-
-
-                                <button>
-
-                                    <i class="fa-solid fa-chevron-right"></i>
-
-                                </button>
-
-
-                            </div>
-
-
+                            {% endfor %}
                         </div>
-
+                        {% else %}
+                        <p style="color: var(--muted); font-size: 13px;">
+                            No chapter quizzes available for your enrolled courses yet.
+                        </p>
+                        {% endif %}
 
                     </article>
 
 
-                    <!-- ACTIVITY -->
-
-
+                    <!-- RECENT ACTIVITY -->
                     <article class="dashboard-panel">
 
-
                         <div class="panel-heading">
-
-
                             <div>
-
-                                <span>
-                                    RECENT
-                                </span>
-
-                                <h3>
-                                    Learning Activity
-                                </h3>
-
+                                <span>RECENT</span>
+                                <h3>Learning Activity</h3>
                             </div>
-
-
                         </div>
 
-
+                        {% if analytics.recent_activities %}
                         <div class="activity-list">
-
-
+                            {% for act in analytics.recent_activities %}
                             <div class="activity-item">
-
-
-                                <div class="activity-icon completed">
-
-                                    <i class="fa-solid fa-check"></i>
-
+                                <div class="activity-icon {{ act.type }}">
+                                    <i class="{{ act.icon }}"></i>
                                 </div>
-
-
                                 <div>
-
-                                    <h4>
-
-                                        Completed a lesson
-
-                                    </h4>
-
-                                    <p>
-
-                                        Azure Virtual Networks
-
-                                    </p>
-
-                                    <small>
-
-                                        2 hours ago
-
-                                    </small>
-
+                                    <h4>{{ act.title }}</h4>
+                                    <p>{{ act.subtitle }}</p>
+                                    <small>{{ act.timestamp.strftime('%b %d, %Y %H:%M') }}</small>
                                 </div>
-
-
                             </div>
-
-
-                            <div class="activity-item">
-
-
-                                <div class="activity-icon test">
-
-                                    <i class="fa-solid fa-file-circle-check"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <h4>
-
-                                        Scored 88% in a test
-
-                                    </h4>
-
-                                    <p>
-
-                                        Cloud Computing Basics
-
-                                    </p>
-
-                                    <small>
-
-                                        Yesterday
-
-                                    </small>
-
-                                </div>
-
-
-                            </div>
-
-
-                            <div class="activity-item">
-
-
-                                <div class="activity-icon course">
-
-                                    <i class="fa-solid fa-book-open"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <h4>
-
-                                        Enrolled in a course
-
-                                    </h4>
-
-                                    <p>
-
-                                        Terraform for Beginners
-
-                                    </p>
-
-                                    <small>
-
-                                        2 days ago
-
-                                    </small>
-
-                                </div>
-
-
-                            </div>
-
-
+                            {% endfor %}
                         </div>
-
+                        {% else %}
+                        <p style="color: var(--muted); font-size: 13px;">
+                            Your completed lessons, quiz scores, and enrollments will appear here.
+                        </p>
+                        {% endif %}
 
                     </article>
 
+
+                    <!-- ACHIEVEMENTS -->
+                    <article class="dashboard-panel" id="achievementsSection">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span>MILESTONES</span>
+                                <h3>Achievements</h3>
+                            </div>
+                        </div>
+
+                        <div class="activity-list">
+                            {% for badge in analytics.achievements %}
+                            <div class="activity-item" style="opacity: {{ '1' if badge.unlocked else '0.45' }};">
+                                <div class="activity-icon {{ 'completed' if badge.unlocked else 'course' }}">
+                                    <i class="{{ badge.icon }}"></i>
+                                </div>
+                                <div>
+                                    <h4>
+                                        {{ badge.title }}
+                                        {% if badge.unlocked %}✓{% endif %}
+                                    </h4>
+                                    <p>{{ badge.description }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    </article>
 
                 </aside>
 
-
             </section>
-
 
         </div>
 
-
     </section>
-
 
 </div>
 
 {% endblock %}
 
-
 {% block extra_js %}
-
-<script
-    src="{{ url_for('static', filename='js/dashboard.js') }}"
-></script>
-
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

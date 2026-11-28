@@ -5,12 +5,10 @@ Explore Courses | SmartLearn AI
 {% endblock %}
 
 {% block extra_css %}
-
 <link
     rel="stylesheet"
     href="{{ url_for('static', filename='css/courses.css') }}"
 >
-
 {% endblock %}
 
 {% block content %}
@@ -19,213 +17,131 @@ Explore Courses | SmartLearn AI
 
     <div class="course-page-container">
 
-
         <div class="student-course-heading">
 
-
             <div>
-
-
-                <span>
-
-                    COURSE LIBRARY
-
-                </span>
-
-
-                <h1>
-
-                    Explore Courses
-
-                </h1>
-
-
+                <span>COURSE LIBRARY</span>
+                <h1>Explore Courses</h1>
                 <p>
-
-                    Learn new skills
-                    through structured courses
-                    and chapter-wise content.
-
+                    Learn new skills through structured courses, chapter-wise lessons, and quizzes.
                 </p>
-
-
             </div>
-
 
             <a
                 href="{{ url_for('courses.my_courses') }}"
                 class="course-secondary-button"
             >
-
                 <i class="fa-solid fa-book"></i>
-
                 My Courses
-
             </a>
 
-
         </div>
+
+
+        <form method="GET" action="{{ url_for('courses.explore') }}" class="course-filter-bar">
+            <input
+                type="search"
+                name="q"
+                value="{{ query_text }}"
+                placeholder="Search courses by title, topic, or description..."
+            >
+
+            <select name="category">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="level">
+                <option value="">All Levels</option>
+                {% for lvl in ['Beginner', 'Intermediate', 'Advanced'] %}
+                <option value="{{ lvl }}" {% if selected_level == lvl %}selected{% endif %}>
+                    {{ lvl }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="course-primary-button">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Filter
+            </button>
+
+            {% if query_text or selected_category or selected_level %}
+            <a href="{{ url_for('courses.explore') }}" class="course-secondary-button">
+                Reset
+            </a>
+            {% endif %}
+        </form>
 
 
         {% if courses %}
 
-
         <div class="student-course-grid">
-
 
             {% for course in courses %}
 
-
             <article class="student-course-card">
 
-
                 <div class="student-course-cover">
-
-
                     <i class="fa-solid fa-graduation-cap"></i>
-
-
-                    <span>
-
-                        {{ course.category }}
-
-                    </span>
-
-
+                    <span>{{ course.category }}</span>
                 </div>
-
 
                 <div class="student-course-content">
 
-
                     <div class="student-course-level">
-
                         {{ course.level }}
-
                     </div>
 
-
-                    <h2>
-
-                        {{ course.title }}
-
-                    </h2>
-
+                    <h2>{{ course.title }}</h2>
 
                     <p>
-
-                        {{ course.description[:110] }}
-
-                        {% if
-                        course.description|length
-                        > 110 %}
-
-                        ...
-
-                        {% endif %}
-
+                        {{ course.description[:110] }}{% if course.description|length > 110 %}...{% endif %}
                     </p>
 
-
                     <div class="student-course-meta">
-
-
                         <span>
-
                             <i class="fa-solid fa-layer-group"></i>
-
-                            {{ course.total_chapters }}
-                            Chapters
-
+                            {{ course.total_chapters }} Chapters
                         </span>
-
-
                         <span>
-
                             <i class="fa-regular fa-clock"></i>
-
                             {{ course.duration }}
-
                         </span>
-
-
                     </div>
 
-
                     <a
-
-                        href="{{
-                            url_for(
-                                'courses.course_details',
-                                slug=course.slug
-                            )
-                        }}"
-
+                        href="{{ url_for('courses.course_details', slug=course.slug) }}"
                         class="course-primary-button"
-
                     >
-
-
-                        {% if
-                        course.id
-                        in enrolled_course_ids %}
-
-                        Continue Course
-
+                        {% if course.id in enrolled_course_ids %}
+                            Continue Course
                         {% else %}
-
-                        View Course
-
+                            View Course
                         {% endif %}
-
-
                         <i class="fa-solid fa-arrow-right"></i>
-
-
                     </a>
-
 
                 </div>
 
-
             </article>
-
 
             {% endfor %}
 
-
         </div>
-
 
         {% else %}
 
-
         <div class="course-empty-state">
-
-
             <i class="fa-solid fa-book-open"></i>
-
-
-            <h2>
-
-                No published courses available
-
-            </h2>
-
-
-            <p>
-
-                New learning courses
-                will be available soon.
-
-            </p>
-
-
+            <h2>No matching courses found</h2>
+            <p>Try adjusting your search or filters, or check back soon for new courses.</p>
         </div>
 
-
         {% endif %}
-
 
     </div>
 

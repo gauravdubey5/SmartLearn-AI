@@ -1,204 +1,127 @@
-# ============================================================
-# OPTION LIST
-# ============================================================
+{% extends "base.html" %}
 
-@admin_bp.route(
-    "/questions/<int:question_id>/options"
-)
-@login_required
-@admin_required
-def manage_options(question_id):
+{% block title %}
+Options Management | SmartLearn AI
+{% endblock %}
 
-    question = Question.query.get_or_404(question_id)
+{% block content %}
 
-    options = (
-        Option.query
-        .filter_by(question_id=question.id)
-        .order_by(Option.position)
-        .all()
-    )
+<section class="admin-page">
 
-    return render_template(
-        "admin/options.html",
-        question=question,
-        options=options
-    )
+    <div class="admin-container">
 
+        <div class="admin-page-header">
 
-# ============================================================
-# ADD OPTION
-# ============================================================
+            <div>
+                <span>OPTION MANAGEMENT</span>
+                <h1>{{ question.title or "Question Options" }}</h1>
+                <p>{{ question.question_text }}</p>
+            </div>
 
-@admin_bp.route(
-    "/questions/<int:question_id>/options/add",
-    methods=["GET", "POST"]
-)
-@login_required
-@admin_required
-def add_option(question_id):
+            <div class="admin-header-actions">
+                <a
+                    href="{{ url_for('admin.manage_questions', quiz_id=question.quiz_id) }}"
+                    class="admin-secondary-button"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Questions
+                </a>
 
-    question = Question.query.get_or_404(question_id)
+                <a
+                    href="{{ url_for('admin.add_option', question_id=question.id) }}"
+                    class="admin-primary-button"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    Add Option
+                </a>
+            </div>
 
-    if request.method == "POST":
+        </div>
 
-        option = Option(
+        {% if options %}
 
-            question_id=question.id,
+        <div class="admin-table-wrapper">
 
-            option_key=request.form.get(
-                "option_key"
-            ),
+            <table class="admin-table">
 
-            option_text=request.form.get(
-                "option_text"
-            ),
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Key</th>
+                        <th>Option Text</th>
+                        <th>Correct</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-            explanation=request.form.get(
-                "explanation"
-            ),
+                <tbody>
+                    {% for option in options %}
+                    <tr>
+                        <td>{{ option.position }}</td>
+                        <td><strong>{{ option.option_key }}</strong></td>
+                        <td>
+                            {{ option.option_text }}
+                            {% if option.explanation %}
+                            <br>
+                            <small style="color: var(--muted);">
+                                {{ option.explanation }}
+                            </small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if option.is_correct %}
+                                <span class="badge bg-success">Correct</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Incorrect</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="{{ url_for('admin.edit_option', option_id=option.id) }}"
+                                    class="btn btn-primary btn-sm"
+                                >
+                                    Edit
+                                </a>
 
-            position=request.form.get(
-                "position",
-                type=int
-            ),
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.delete_option', option_id=option.id) }}"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('Delete this option?')"
+                                >
+                                    <button class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
 
-            is_correct=(
-                request.form.get(
-                    "is_correct"
-                )
-                == "on"
-            )
+            </table>
 
-        )
+        </div>
 
-        db.session.add(option)
+        {% else %}
 
-        db.session.commit()
+        <div class="empty-state">
+            <i class="fa-solid fa-list-check"></i>
+            <h2>No Options Added</h2>
+            <p>Add answer options (A, B, C, D) and mark the correct option.</p>
+            <a
+                href="{{ url_for('admin.add_option', question_id=question.id) }}"
+                class="admin-primary-button"
+            >
+                Add First Option
+            </a>
+        </div>
 
-        flash(
-            "Option added successfully.",
-            "success"
-        )
+        {% endif %}
 
-        return redirect(
+    </div>
 
-            url_for(
-                "admin.manage_options",
-                question_id=question.id
-            )
+</section>
 
-        )
-
-    return render_template(
-
-        "admin/option_form.html",
-
-        question=question,
-
-        option=None
-
-    )
-
-
-# ============================================================
-# EDIT OPTION
-# ============================================================
-
-@admin_bp.route(
-    "/options/<int:option_id>/edit",
-    methods=["GET", "POST"]
-)
-@login_required
-@admin_required
-def edit_option(option_id):
-
-    option = Option.query.get_or_404(option_id)
-
-    if request.method == "POST":
-
-        option.option_key = request.form.get(
-            "option_key"
-        )
-
-        option.option_text = request.form.get(
-            "option_text"
-        )
-
-        option.explanation = request.form.get(
-            "explanation"
-        )
-
-        option.position = request.form.get(
-            "position",
-            type=int
-        )
-
-        option.is_correct = (
-            request.form.get(
-                "is_correct"
-            )
-            == "on"
-        )
-
-        db.session.commit()
-
-        flash(
-            "Option updated successfully.",
-            "success"
-        )
-
-        return redirect(
-
-            url_for(
-
-                "admin.manage_options",
-
-                question_id=option.question_id
-
-            )
-
-        )
-
-    return render_template(
-
-        "admin/option_form.html",
-
-        question=option.question,
-
-        option=option
-
-    )
-
-
-# ============================================================
-# DELETE OPTION
-# ============================================================
-
-@admin_bp.post(
-    "/options/<int:option_id>/delete"
-)
-@login_required
-@admin_required
-def delete_option(option_id):
-
-    option = Option.query.get_or_404(option_id)
-
-    question_id = option.question_id
-
-    db.session.delete(option)
-
-    db.session.commit()
-
-    flash(
-        "Option deleted successfully.",
-        "success"
-    )
-
-    return redirect(
-
-        url_for(
-            "admin.manage_options",
-            question_id=question_id
-        )
-
-    )
+{% endblock %}

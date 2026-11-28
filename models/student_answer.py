@@ -179,11 +179,22 @@ class StudentAnswer(db.Model):
 
             return
 
+        question = self.question
+        if question is None and self.question_id is not None:
+            from models.question import Question
+            question = db.session.get(Question, self.question_id)
+
+        if question is None:
+            self.is_correct = False
+            self.marks_awarded = 0
+            self.negative_marks = 0
+            return
+
         if self.selected_option.is_correct:
 
             self.is_correct = True
 
-            self.marks_awarded = self.question.marks
+            self.marks_awarded = question.marks
 
             self.negative_marks = 0
 
@@ -193,12 +204,14 @@ class StudentAnswer(db.Model):
 
             self.marks_awarded = 0
 
-            if self.question.quiz.negative_marking:
+            if question.quiz and question.quiz.negative_marking:
+
+                per_q_neg = question.negative_marks or 0.0
+
+                quiz_neg = question.quiz.negative_marks or 0.0
 
                 self.negative_marks = (
-
-                    self.question.negative_marks
-
+                    per_q_neg if per_q_neg > 0 else quiz_neg
                 )
 
             else:
